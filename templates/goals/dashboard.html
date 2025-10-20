@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Budget Planner{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">Your Financial Goals</h1>
+    <a href="{% url 'goals:add' %}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
+        <i data-lucide="plus" class="h-4 w-4 mr-2"></i>
+        <span>Add Goal</span>
+    </a>
+</div>
+
+{% if active_goals %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for goal in active_goals %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">{{ goal.name }}</h2>
+                        <span class="text-sm px-2 py-1 rounded-full 
+                            {% if goal.progress_color == 'red' %}bg-red-100 text-red-800
+                            {% elif goal.progress_color == 'yellow' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ goal.progress_percentage|floatformat:0 }}%
+                        </span>
+                    </div>
+                    
+                    {% if goal.description %}
+                        <p class="text-gray-600 mb-4">{{ goal.description }}</p>
+                    {% endif %}
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>{{ goal.currency }} {{ goal.saved_amount|floatformat:2 }}</span>
+                            <span>{{ goal.currency }} {{ goal.target_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="h-2.5 rounded-full 
+                                {% if goal.progress_color == 'red' %}bg-red-500
+                                {% elif goal.progress_color == 'yellow' %}bg-yellow-500
+                                {% else %}bg-green-500{% endif %}" 
+                                style="width: {{ goal.progress_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-600">
+                            {% if goal.estimate_months %}
+                                Estimated completion in <b>{{ goal.estimate_months }}</b> months
+                            {% elif goal.required_monthly %}
+                                Save <b>{{ goal.currency }} {{ goal.required_monthly|floatformat:2 }}</b>/month to reach by target date
+                            {% else %}
+                                Add contributions to see forecasts
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <div>
+                            <a href="{% url 'goals:goal_detail' goal.id %}" class="text-green-600 hover:text-green-800">
+                                <i data-lucide="eye" class="h-5 w-5 inline"></i>
+                                View
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{% url 'contributions:add_contribution' goal.id %}" class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i data-lucide="plus-circle" class="h-5 w-5 inline"></i>
+                                Add Contribution
+                            </a>
+                            <a href="{% url 'goals:edit_goal' goal.id %}" class="text-gray-600 hover:text-gray-800">
+                                <i data-lucide="edit-3" class="h-5 w-5 inline"></i>
+                                Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="mt-8 text-center">
+        <a href="{% url 'goals:archived_goals' %}" class="text-gray-600 hover:text-gray-800 inline-flex items-center">
+            <i data-lucide="archive" class="h-5 w-5 mr-1"></i>
+            View Archived Goals
+        </a>
+    </div>
+{% else %}
+    <div class="bg-white rounded-lg shadow-md p-8 text-center">
+        <div class="mb-4">
+            <i data-lucide="wallet" class="h-16 w-16 mx-auto text-gray-400"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">No Goals Yet</h2>
+        <p class="text-gray-600 mb-6">Start by creating your first financial goal!</p>
+        <a href="{% url 'goals:add' %}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded inline-flex items-center">
+            <i data-lucide="plus" class="h-4 w-4 mr-2"></i>
+            <span>Create Goal</span>
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

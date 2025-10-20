@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Budget Planner{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white p-8 shadow-md rounded-lg">
+    <h1 class="text-2xl font-bold text-center mb-6">Your Profile</h1>
+    
+    <div class="flex justify-center mb-6">
+        <div class="h-24 w-24 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-2xl">
+            {{ user.username.0|upper }}
+        </div>
+    </div>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="mb-4">
+                <label for="{{ field.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-red-500 text-sm mt-1">
+                        {% for error in field.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if field.help_text %}
+                    <div class="text-gray-500 text-xs mt-1">{{ field.help_text }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <div class="mt-6">
+            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                Update Profile
+            </button>
+        </div>
+    </form>
+    
+    <div class="mt-8 border-t pt-6">
+        <h2 class="text-xl font-bold mb-4">Account Statistics</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-100 rounded-lg p-4 text-center">
+                <p class="text-gray-600 text-sm mb-1">Active Goals</p>
+                <p class="text-xl font-bold">{{ user.goals.filter.count }}</p>
+            </div>
+            <div class="bg-gray-100 rounded-lg p-4 text-center">
+                <p class="text-gray-600 text-sm mb-1">Member Since</p>
+                <p class="text-xl font-bold">{{ user.date_joined|date:"M Y" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

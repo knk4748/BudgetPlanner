@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Budget Planner{% endblock %}</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    {% block extra_head %}{% endblock %}
+    
+    <style>
+        /* Custom styles */
+        .progress-bar-red { @apply bg-red-500; }
+        .progress-bar-yellow { @apply bg-yellow-500; }
+        .progress-bar-green { @apply bg-green-500; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="{% url 'goals:dashboard' %}" class="text-xl font-bold text-green-600 flex items-center">
+                    <i data-lucide="wallet" class="h-6 w-6 mr-2"></i>
+                    Budget Planner
+                </a>
+                
+                <div class="flex space-x-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'goals:dashboard' %}" class="text-gray-600 hover:text-green-600">Dashboard</a>
+                        <a href="{% url 'goals:add' %}" class="text-gray-600 hover:text-green-600">Add Goal</a>
+                        <a href="{% url 'accounts:profile' %}" class="text-gray-600 hover:text-green-600">Profile</a>
+                        <a href="{% url 'accounts:logout' %}" class="text-gray-600 hover:text-green-600">Logout</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="text-gray-600 hover:text-green-600">Login</a>
+                        <a href="{% url 'accounts:register' %}" class="text-gray-600 hover:text-green-600">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Flash Messages -->
+    <div class="container mx-auto px-4 py-2">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags == 'error' %}bg-red-100 border-red-400 text-red-700{% elif message.tags == 'success' %}bg-green-100 border-green-400 text-green-700{% else %}bg-blue-100 border-blue-400 text-blue-700{% endif %} px-4 py-3 rounded relative mb-4" role="alert">
+                    <span class="block sm:inline">{{ message }}</span>
+                    <button type="button" class="absolute top-0 right-0 mt-3 mr-4" onclick="this.parentElement.style.display='none'">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-100 py-6 mt-auto">
+        <div class="container mx-auto px-4 text-center text-gray-500">
+            &copy; 2025 Budget Planner
+        </div>
+    </footer>
+    
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
